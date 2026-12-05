@@ -3,6 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'web/**'
+      - 'deploy/**'
+      - 'go.mod'
+      - 'go.sum'
   pull_request:
     branches: [main]
 
