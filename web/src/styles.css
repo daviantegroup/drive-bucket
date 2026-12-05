@@ -1,0 +1,244 @@
+/* Layout helpers only. All component styling comes from PatternFly. */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* Remove inner browser focus border inside PatternFly input wrappers */
+.pf-v6-c-form-control input,
+.pf-v6-c-form-control textarea,
+.pf-v6-c-text-input-group__text-input {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.pf-v6-c-form-control:focus-within,
+.pf-v6-c-text-input-group:focus-within {
+  outline: 2px solid var(--pf-t--global--color--brand--default);
+  outline-offset: -1px;
+}
+
+/* Masthead brand & toolbar vertical alignment */
+.pf-v6-c-masthead__main {
+  align-items: center;
+}
+.pf-v6-c-masthead__brand,
+.pf-v6-c-masthead__logo {
+  display: inline-flex;
+  align-items: center;
+}
+.dbkt-masthead-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-t--global--spacer--sm);
+  min-height: 36px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.dbkt-masthead-title {
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+  font-size: var(--pf-t--global--font--size--md);
+  line-height: 1;
+}
+.dbkt-masthead-toolbar .pf-v6-c-toolbar__content-section,
+.dbkt-masthead-toolbar .pf-v6-c-toolbar__group,
+.dbkt-masthead-toolbar .pf-v6-c-toolbar__item {
+  align-items: center;
+}
+.dbkt-masthead-toolbar .pf-v6-c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+.dbkt-masthead-toolbar .pf-v6-c-button .pf-v6-c-button__icon {
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 575px) {
+  .dbkt-hide-xs {
+    display: none !important;
+  }
+}
+
+/* Sign-in */
+.dbkt-login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pf-t--global--background--color--secondary--default);
+}
+.dbkt-login-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pf-t--global--spacer--lg);
+}
+.dbkt-login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Console footer (pinned to bottom of Page and LoginPage) */
+.dbkt-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--pf-t--global--spacer--sm) var(--pf-t--global--spacer--lg);
+  padding: var(--pf-t--global--spacer--md) var(--pf-t--global--spacer--lg);
+  border-top: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+  font-size: var(--pf-t--global--font--size--body--sm);
+  color: var(--pf-t--global--text--color--subtle);
+  flex-shrink: 0;
+}
+.dbkt-footer-left,
+.dbkt-footer-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pf-t--global--spacer--sm);
+}
+.dbkt-footer-links {
+  gap: var(--pf-t--global--spacer--md);
+}
+
+/* Sidebar footer */
+.dbkt-sidebar-footer {
+  padding: var(--pf-t--global--spacer--md);
+  border-top: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+}
+
+/* Overview */
+.dbkt-donut {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+.dbkt-chart {
+  width: 100%;
+  min-width: 0;
+  height: 240px;
+}
+.dbkt-stat-label {
+  text-transform: uppercase;
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+  color: var(--pf-t--global--text--color--subtle);
+}
+.dbkt-service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-t--global--spacer--md);
+  padding: var(--pf-t--global--spacer--sm) 0;
+  border-bottom: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+}
+.dbkt-service-row:last-child {
+  border-bottom: 0;
+}
+.dbkt-service-row > :first-child {
+  color: var(--pf-t--global--text--color--subtle);
+}
+.dbkt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Files */
+.dbkt-bucket-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-t--global--spacer--xs);
+}
+.dbkt-bucket-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-t--global--spacer--sm);
+  width: 100%;
+  padding: var(--pf-t--global--spacer--sm) var(--pf-t--global--spacer--md);
+  border: 0;
+  border-radius: var(--pf-t--global--border--radius--small);
+  background: transparent;
+  color: var(--pf-t--global--text--color--regular);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dbkt-bucket-item:hover {
+  background: var(--pf-t--global--background--color--primary--hover);
+}
+.dbkt-bucket-item:focus-visible {
+  outline: var(--pf-t--global--border--width--strong) solid var(--pf-t--global--border--color--clicked);
+  outline-offset: -2px;
+}
+.dbkt-bucket-item.is-active {
+  background: var(--pf-t--global--background--color--primary--clicked);
+  font-weight: var(--pf-t--global--font--weight--body--bold);
+  box-shadow: inset 3px 0 0 var(--pf-t--global--border--color--clicked);
+}
+.dbkt-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dbkt-drop-target {
+  outline: 2px dashed var(--pf-t--global--border--color--clicked);
+  outline-offset: -4px;
+}
+.dbkt-preview {
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: var(--pf-t--global--spacer--sm);
+  border: var(--pf-t--global--border--width--regular) solid var(--pf-t--global--border--color--default);
+  border-radius: var(--pf-t--global--border--radius--small);
+  background: var(--pf-t--global--background--color--secondary--default);
+  font-family: var(--pf-t--global--font--family--mono);
+  font-size: var(--pf-t--global--font--size--body--sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.dbkt-preview-img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: var(--pf-t--global--border--radius--small);
+}
+
+/* Connect: scroll long commands instead of wrapping mid-token */
+.dbkt-code .pf-v6-c-code-block__pre {
+  overflow-x: auto;
+}
+.dbkt-code .pf-v6-c-code-block__code {
+  white-space: pre;
+}
+
+.dbkt-mono {
+  font-family: var(--pf-t--global--font--family--mono);
+  word-break: break-all;
+}
+
+/* Keep toast alerts at bottom-right above footer so they never cover top-right page actions */
+.dbkt-toast-group.pf-v6-c-alert-group.pf-m-toast {
+  inset-block-start: auto;
+  inset-block-end: 56px;
+  inset-inline-end: 20px;
+}
+
+/* Ensure enabled primary buttons maintain strong contrast in both light and dark themes */
+.pf-v6-c-button.pf-m-primary:not(:disabled):not(.pf-m-disabled) {
+  background-color: var(--pf-t--global--color--brand--default, #0066cc);
+  color: #ffffff;
+}
+.pf-v6-theme-dark .pf-v6-c-button.pf-m-primary:not(:disabled):not(.pf-m-disabled) {
+  background-color: #2b9af3;
+  color: #ffffff;
+}

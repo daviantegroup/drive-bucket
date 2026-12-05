@@ -1,0 +1,10 @@
+[Unit]
+Description=Podman bridge network for drive-bucket storage gateway
+
+[Network]
+NetworkName=drive-bucket
+Driver=bridge
+DisableDNS=false
+
+[Install]
+WantedBy=default.target

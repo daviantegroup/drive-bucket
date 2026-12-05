@@ -1,0 +1,29 @@
+# Systemd template unit for mounting an encrypted drive-bucket bucket via native Linux FUSE3.
+# Recommended workaround for Podman 5.7.0 libpod's volume-plugin NeedsCopyUp/open("") bug
+# on images declaring VOLUME (e.g. Jellyfin, Immich).
+#
+# Install:
+#   sudo install -Dm644 deploy/systemd/drive-bucket-mount@.service /etc/systemd/system/drive-bucket-mount@.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now drive-bucket-mount@media.service
+#
+# Then bind-mount in your Quadlet:
+#   Volume=/mnt/drive-bucket/media:/media:ro,rslave
+
+[Unit]
+Description=drive-bucket Native FUSE3 Mount (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/drive-bucket/secrets.env
+ExecStartPre=/usr/bin/mkdir -p /mnt/drive-bucket/%i
+ExecStart=/usr/local/bin/drive-bucket mount -config /etc/drive-bucket/config.json -bucket %i -mountpoint /mnt/drive-bucket/%i -allow-other
+ExecStopPost=-/usr/bin/fusermount3 -uz /mnt/drive-bucket/%i
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=45s
+
+[Install]
+WantedBy=multi-user.target

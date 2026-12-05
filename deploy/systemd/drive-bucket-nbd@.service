@@ -1,0 +1,33 @@
+# systemd template unit for auto-mounting a drive-bucket NBD Virtual Drive on boot.
+# Install on any client Linux VM:
+#   sudo cp deploy/systemd/drive-bucket-nbd@.service /etc/systemd/system/
+#   sudo mkdir -p /etc/drive-bucket/nbd
+#   # Create /etc/drive-bucket/nbd/<drive-name>.env with:
+#   #   NBD_HOST=172.16.0.2
+#   #   NBD_PORT=10809
+#   #   NBD_DEV=/dev/nbd0
+#   #   MOUNT_OPTS=discard,noatime
+#   # Format once with XFS (recommended for large virtual drives):
+#   #   sudo mkfs.xfs -K /dev/nbd0
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now drive-bucket-nbd@<drive-name>.service
+
+[Unit]
+Description=drive-bucket Virtual Drive (%i) over NBD
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=NBD_PORT=10809
+Environment=NBD_DEV=/dev/nbd0
+Environment=MOUNT_OPTS=discard,noatime
+EnvironmentFile=/etc/drive-bucket/nbd/%i.env
+ExecStartPre=/sbin/modprobe nbd
+ExecStartPre=/bin/mkdir -p /mnt/%i
+ExecStart=/bin/sh -c '/usr/sbin/nbd-client -persist "${NBD_HOST}" "${NBD_PORT}" -N "%i" "${NBD_DEV}" -b 4096 && /bin/mount -o "${MOUNT_OPTS}" "${NBD_DEV}" "/mnt/%i"'
+ExecStop=/bin/sh -c '/bin/umount "/mnt/%i" || true; /usr/sbin/nbd-client -d "${NBD_DEV}" || true'
+
+[Install]
+WantedBy=multi-user.target

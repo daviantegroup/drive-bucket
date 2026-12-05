@@ -1,0 +1,45 @@
+[Unit]
+Description=drive-bucket Native Encrypted S3 Gateway & Web Console
+After=network-online.target drive-bucket-network.service
+Wants=network-online.target
+
+[Container]
+ContainerName=drive-bucket
+Image=ghcr.io/daviantegroup/drive-bucket:latest
+AutoUpdate=registry
+Exec=serve -config /etc/drive-bucket/config.json
+Network=drive-bucket.network
+EnvironmentFile=%h/.config/drive-bucket/secrets.env
+
+# Hardened rootless container posture: map the host user directly to UID/GID 65532 inside the
+# scratch container so 0600 config.json and 0700 data/cache directories work without root chown.
+# Note: FUSE3 Podman VolumeDriver mounts (media.volume) require the host systemd unit
+# (drive-bucket-daemon.service) because FUSE mounts operate in the host mount namespace.
+UserNS=keep-id:uid=65532,gid=65532
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+PodmanArgs=--memory=2g --pids-limit=256
+
+# Localhost bindings (homelab containers on drive-bucket.network connect via http://drive-bucket:9000)
+PublishPort=127.0.0.1:9000:9000
+PublishPort=127.0.0.1:5572:5572
+# Uncomment to expose the PatternFly Admin Web Console (set DBKT_UI_ENABLED=true, DBKT_UI_USER, DBKT_UI_PASS)
+# PublishPort=127.0.0.1:8080:8080
+# Uncomment to expose the Multi-VM Virtual Drive NBD Pool (set DBKT_NBD_ENABLED=true)
+# PublishPort=0.0.0.0:10809:10809
+
+# Config, writable data directory (SQLite catalog + OAuth token + S3 keys), and SSD LRU cache
+Volume=%h/.config/drive-bucket/config.json:/etc/drive-bucket/config.json:ro
+Volume=%h/.local/share/drive-bucket/data:/var/lib/drive-bucket/data:rw
+Volume=%h/.cache/drive-bucket:/var/lib/drive-bucket/cache:rw
+
+[Service]
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/drive-bucket/data %h/.cache/drive-bucket
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=60
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

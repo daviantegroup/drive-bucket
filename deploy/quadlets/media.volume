@@ -1,0 +1,23 @@
+# Native Podman Volume Quadlet backed by drive-bucket encrypted FUSE3 driver
+# Place in: ~/.config/containers/systemd/media.volume (rootless)
+#       or: /etc/containers/systemd/media.volume (rootful)
+#
+# IMPORTANT: FUSE3 VolumeDriver mounts require the host systemd daemon
+# (deploy/systemd/drive-bucket-daemon.service) with plugin.sock registered in
+# containers.conf [engine.volume_plugins], rather than the --read-only container Quadlet.
+#
+# Note: Podman 5.7+ Quadlet requires PodmanArgs=--opt ... instead of Options=
+# when Device= is not specified.
+
+[Unit]
+Description=Encrypted Cloud Media Volume (drive-bucket)
+After=drive-bucket-daemon.service
+Requires=drive-bucket-daemon.service
+
+[Volume]
+VolumeName=gdrive-media
+Driver=drive-bucket
+PodmanArgs=--opt bucket=media --opt readonly=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,83 @@
+{
+  "title": "drive-bucket — Encrypted Google Drive Storage Gateway",
+  "uid": "drive-bucket-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Daily Upload Quota Used (750 GB Cap Guard)",
+      "gridPos": { "h": 7, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "100 * drive_bucket_daily_upload_bytes / drive_bucket_daily_upload_cap_bytes", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 90 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Active FUSE3 Podman Mounts",
+      "gridPos": { "h": 7, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        { "expr": "drive_bucket_active_fuse_mounts", "refId": "A" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Pending Async Uploads",
+      "gridPos": { "h": 7, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "drive_bucket_pending_uploads", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "gauge",
+      "title": "Local SSD Cache Usage %",
+      "gridPos": { "h": 7, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "100 * drive_bucket_cache_bytes / drive_bucket_cache_max_bytes", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Google Drive Throughput (Upload vs Download)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "targets": [
+        { "expr": "rate(drive_bucket_bytes_uploaded_total[5m])", "legendFormat": "Upload B/s", "refId": "A" },
+        { "expr": "rate(drive_bucket_bytes_downloaded_total[5m])", "legendFormat": "Download B/s", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" } }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "S3 Requests, Errors & Auth Failures",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "targets": [
+        { "expr": "rate(drive_bucket_s3_requests_total[5m])", "legendFormat": "S3 req/s", "refId": "A" },
+        { "expr": "rate(drive_bucket_s3_errors_total[5m])", "legendFormat": "S3 err/s", "refId": "B" },
+        { "expr": "rate(drive_bucket_s3_auth_failures_total[5m])", "legendFormat": "Auth fail/s", "refId": "C" }
+      ]
+    }
+  ]
+}

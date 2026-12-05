@@ -1,0 +1,5 @@
+# Add this block to ~/.config/containers/containers.conf on Ubuntu 26+
+# Replace 1000 with your actual UID (`id -u`) if different.
+
+[engine.volume_plugins]
+drive-bucket = "/run/user/1000/drive-bucket/plugin.sock"

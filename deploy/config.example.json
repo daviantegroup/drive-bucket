@@ -1,0 +1,49 @@
+{
+  "server": {
+    "listen_addr": "0.0.0.0:9000",
+    "region": "us-east-1",
+    "read_header_timeout": "15s",
+    "idle_timeout": "120s",
+    "max_object_size_bytes": 5368709120
+  },
+  "metrics": {
+    "enabled": true,
+    "listen_addr": "0.0.0.0:5572"
+  },
+  "volume_plugin": {
+    "enabled": false,
+    "socket_path": "/run/drive-bucket/plugin.sock",
+    "mount_root": "/var/lib/drive-bucket/mounts",
+    "capacity_bytes": 0,
+    "allow_other": true
+  },
+  "vault": {
+    "enabled": false,
+    "address": "https://vault.homelab.local:8200",
+    "mount": "secret",
+    "secret_path": "drive-bucket/config",
+    "token_path": "drive-bucket/oauth"
+  },
+  "storage": {
+    "backend": "gdrive",
+    "data_dir": "/var/lib/drive-bucket/data",
+    "cache_dir": "/var/lib/drive-bucket/cache",
+    "cache_max_bytes": 53687091200,
+    "max_storage_bytes": 0,
+    "write_back": true,
+    "write_workers": 4,
+    "sync_timeout": "10m",
+    "catalog_backup_interval": "15m"
+  },
+  "gdrive": {
+    "token_path": "/var/lib/drive-bucket/data/gdrive-token.json",
+    "root_folder": "drive-bucket-vault",
+    "chunk_size_bytes": 16777216
+  },
+  "quota": {
+    "max_tps": 10,
+    "burst_tps": 15,
+    "daily_upload_bytes": 751619276800
+  },
+  "log_level": "info"
+}

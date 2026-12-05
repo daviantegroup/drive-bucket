@@ -1,0 +1,10 @@
+/bin/
+/dist/
+/web/node_modules/
+/internal/webui/dist/*
+!/internal/webui/dist/.gitkeep
+*.env
+gdrive-token.json
+catalog.json
+/cache/
+/data/

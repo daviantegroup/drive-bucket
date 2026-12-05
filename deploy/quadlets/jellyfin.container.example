@@ -1,0 +1,25 @@
+# Example Jellyfin Quadlet using the native drive-bucket Podman volume driver
+# Copy to ~/.config/containers/systemd/jellyfin.container
+
+[Unit]
+Description=Jellyfin Media Server (backed by drive-bucket)
+After=media-volume.service network-online.target
+Requires=media-volume.service
+
+[Container]
+ContainerName=jellyfin
+Image=docker.io/jellyfin/jellyfin:latest
+PublishPort=8096:8096
+
+# Keep Jellyfin config, metadata, and transcode cache on local SSD
+Volume=%h/.local/share/jellyfin/config:/config:rw
+Volume=%h/.cache/jellyfin:/cache:rw
+
+# Native encrypted Google Drive volume (use :ro,nocopy so Podman 5.x skips copyUp on read-only cloud mounts)
+Volume=media.volume:/media:ro,nocopy
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

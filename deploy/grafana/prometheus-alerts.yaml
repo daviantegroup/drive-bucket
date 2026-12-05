@@ -1,0 +1,38 @@
+groups:
+  - name: drive-bucket
+    rules:
+      - alert: DriveBucketDailyUploadQuotaHigh
+        expr: (drive_bucket_daily_upload_bytes / drive_bucket_daily_upload_cap_bytes) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "drive-bucket daily upload quota above 85%"
+          description: "Encrypted uploads are approaching the configured UTC daily cap (700 GiB safety margin under Google Drive's 750 GB limit)."
+
+      - alert: DriveBucketUploadBacklog
+        expr: drive_bucket_pending_uploads > 500
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "drive-bucket async write-back backlog growing"
+          description: "{{ $value }} encrypted objects are waiting to upload to Google Drive."
+
+      - alert: DriveBucketS3AuthFailures
+        expr: rate(drive_bucket_s3_auth_failures_total[5m]) > 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Repeated S3 SigV4 authentication failures on drive-bucket"
+          description: "Check for misconfigured clients or unauthorized access attempts against the S3 gateway."
+
+      - alert: DriveBucketGDriveAPIErrors
+        expr: rate(drive_bucket_gdrive_api_errors_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Google Drive API terminal errors detected"
+          description: "Verify OAuth token validity, Vault connectivity, and Google Drive API quotas."

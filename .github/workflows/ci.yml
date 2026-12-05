@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Vet & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Build PatternFly Console SPA
+        run: cd web && npm ci && npm run build
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Go vet
+        run: go vet ./...
+      - name: Go vulnerability scan (govulncheck)
+        if: runner.os == 'Linux'
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: Go test (race on Linux)
+        shell: bash
+        run: |
+          if [ "${RUNNER_OS}" = "Linux" ]; then
+            go test -v -race -count=1 ./...
+          else
+            go test -v -count=1 ./...
+          fi
+
+  cross-build:
+    name: Linux Multi-Arch Build & Trivy Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Build PatternFly Console SPA
+        run: cd web && npm ci && npm run build
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Vet & Build linux/amd64 and linux/arm64
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go vet ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/drive-bucket-linux-amd64 ./cmd/drive-bucket
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/drive-bucket-linux-arm64 ./cmd/drive-bucket
+      - name: Build container image (dry-run)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Containerfile
+          load: true
+          push: false
+          tags: ghcr.io/${{ github.repository_owner }}/drive-bucket:ci
+      - name: Trivy container vulnerability & config scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/drive-bucket:ci
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL

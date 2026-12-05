@@ -1,0 +1,25 @@
+[Unit]
+Description=drive-bucket Native S3 Gateway & Podman VolumeDriver Plugin
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/drive-bucket/secrets.env
+Environment=DBKT_VOLUME_PLUGIN_ENABLED=true
+Environment=DBKT_VOLUME_PLUGIN_SOCKET=%t/drive-bucket/plugin.sock
+Environment=DBKT_VOLUME_PLUGIN_MOUNT_ROOT=%h/.local/share/drive-bucket/mounts
+Environment=DBKT_DATA_DIR=%h/.local/share/drive-bucket/data
+Environment=DBKT_CACHE_DIR=%h/.cache/drive-bucket
+Environment=DBKT_GDRIVE_TOKEN_PATH=%h/.local/share/drive-bucket/data/gdrive-token.json
+
+ExecStartPre=/usr/bin/mkdir -p %t/drive-bucket %h/.local/share/drive-bucket/mounts %h/.local/share/drive-bucket/data %h/.cache/drive-bucket
+ExecStart=%h/.local/bin/drive-bucket serve -config %h/.config/drive-bucket/config.json
+
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=45s
+MemoryMax=4G
+
+[Install]
+WantedBy=default.target
